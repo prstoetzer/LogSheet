@@ -1,0 +1,73 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    name: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest and newest macOS that GitHub offers: xcode-27 is macOS 27.
+        runner: [macos-15, xcode-27]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Show the toolchain
+        run: |
+          sw_vers
+          swift --version
+
+      - name: Run the tests
+        run: swift test
+
+      - name: Build LogSheet.app
+        run: |
+          ./build-app.sh
+          plutil -lint build/LogSheet.app/Contents/Info.plist
+          codesign --verify --strict --verbose=2 build/LogSheet.app
+
+      - name: Open the app with a sample log
+        run: |
+          mkdir -p ~/Library/Application\ Support/LogSheet
+          cp .github/sample-log.json ~/Library/Application\ Support/LogSheet/Log.json
+          open build/LogSheet.app
+          sleep 15
+          screencapture -x build/screenshot.png || true
+          if ! pgrep -x LogSheet; then
+            echo "::error::LogSheet quit within 15 seconds of opening"
+            cat ~/Library/Logs/DiagnosticReports/LogSheet* 2> /dev/null | head -150
+            exit 1
+          fi
+
+      - name: Keep the screenshot
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshot-${{ matrix.runner }}
+          path: build/screenshot.png
+          if-no-files-found: ignore
+
+      - name: Zip the app
+        if: matrix.runner == 'xcode-27'
+        run: ditto -c -k --keepParent build/LogSheet.app build/LogSheet.app.zip
+
+      - name: Keep the app
+        if: matrix.runner == 'xcode-27'
+        uses: actions/upload-artifact@v7
+        with:
+          path: build/LogSheet.app.zip
+          archive: false
+          if-no-files-found: error
