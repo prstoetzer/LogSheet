@@ -16,8 +16,9 @@ struct EditSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Form {
-                Section("Contact") {
+            // Each column is a focus section, so that Tab goes down it rather than across.
+            HStack(alignment: .top, spacing: 28) {
+                Form {
                     TextField("Call", text: $draft.call)
                     TextField("Date (UTC)", text: $draft.day)
                     TextField("Time (UTC)", text: $draft.time)
@@ -28,27 +29,26 @@ struct EditSheet: View {
                     TextField("QTH", text: $draft.qth)
                     TextField("Comment", text: $draft.comment)
                 }
-                Section("Radio") {
-                    BandPicker(title: "Band", band: $draft.band)
-                    TextField("Frequency (MHz)", text: $draft.frequency)
+                .focusSection()
+                Form {
+                    BandPicker(title: draft.satellite.isEmpty ? "Band" : "Uplink band", band: $draft.band)
+                    TextField("MHz", text: $draft.frequency)
                     ModePicker(mode: $draft.mode)
-                }
-                Section("Satellite") {
                     TextField("Satellite", text: $draft.satellite)
                     DownlinkPicker(band: $draft.rxBand)
                         .disabled(draft.satellite.isEmpty)
-                    TextField("Downlink (MHz)", text: $draft.rxFrequency)
+                    TextField("Downlink MHz", text: $draft.rxFrequency)
                         .disabled(draft.satellite.isEmpty)
-                }
-                Section("Your Station") {
                     StationFields(draft: $draft)
                 }
+                .focusSection()
             }
-            .formStyle(.grouped)
+            .formStyle(.columns)
+            .padding(20)
             Divider()
             SheetButtons(message: message, save: save)
         }
-        .frame(width: 460, height: 640)
+        .frame(width: 640)
     }
 
     private func save() {
@@ -77,13 +77,15 @@ struct StationSheet: View {
                     Text("Your Station")
                 } footer: {
                     Text("Saved with each contact you log from now on. Contacts already in the log don’t change.")
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .formStyle(.grouped)
             Divider()
             SheetButtons(message: message, save: save)
         }
-        .frame(width: 420, height: 340)
+        .frame(width: 420, height: 290)
         .onAppear { draft.use(logbook.station) }
     }
 

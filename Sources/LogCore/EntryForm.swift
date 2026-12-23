@@ -21,8 +21,8 @@ public final class EntryForm {
     public private(set) var startedAt: Date?
     private var startedCall = ""
 
-    /// Goes up each time the form empties, which is when the cursor goes back to the Call field.
-    public private(set) var clearCount = 0
+    /// Goes up each time the cursor should return to the Call field, which the view then does.
+    public private(set) var cursorRequests = 0
 
     /// Starts on the band and mode of the last contact, so that you can carry on where you stopped.
     public init(after last: QSO? = nil) {
@@ -79,6 +79,10 @@ public final class EntryForm {
         problem = nil
         startedAt = nil
         startedCall = ""
-        clearCount += 1
+        returnToCall()
+    }
+
+    public func returnToCall() {
+        cursorRequests += 1
     }
 }

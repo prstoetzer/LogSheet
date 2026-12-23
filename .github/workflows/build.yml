@@ -39,18 +39,8 @@ jobs:
           plutil -lint build/LogSheet.app/Contents/Info.plist
           codesign --verify --strict --verbose=2 build/LogSheet.app
 
-      - name: Open the app with a sample log
-        run: |
-          mkdir -p ~/Library/Application\ Support/LogSheet
-          cp .github/sample-log.json ~/Library/Application\ Support/LogSheet/Log.json
-          open build/LogSheet.app
-          sleep 15
-          screencapture -x build/screenshot.png || true
-          if ! pgrep -x LogSheet; then
-            echo "::error::LogSheet quit within 15 seconds of opening"
-            cat ~/Library/Logs/DiagnosticReports/LogSheet* 2> /dev/null | head -150
-            exit 1
-          fi
+      - name: Log contacts from the keyboard
+        run: .github/keyboard-test.sh
 
       - name: Keep the screenshot
         if: always()

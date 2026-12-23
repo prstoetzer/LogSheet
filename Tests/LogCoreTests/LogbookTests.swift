@@ -153,7 +153,7 @@ final class LogbookTests: XCTestCase {
         form.draft.sent = "55"
         form.draft.grid = "FN31"
         XCTAssertNil(form.log(in: logbook))
-        XCTAssertEqual(form.clearCount, 1)
+        XCTAssertEqual(form.cursorRequests, 1)
         XCTAssertEqual([form.draft.call, form.draft.grid, form.draft.sent], ["", "", "59"])
         XCTAssertEqual([form.draft.satellite, form.draft.frequency, form.draft.rxFrequency], ["SO-50", "145.850", "436.795"])
 

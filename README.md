@@ -49,3 +49,4 @@ An `.adi` file may hold only plain ASCII, so accented letters lose their accents
 
 - `Sources/LogCore`: contacts, validation, ADIF and the log file. It has no interface code, and the tests cover it.
 - `Sources/LogSheet`: the SwiftUI app.
+- `.github/workflows/build.yml`: builds the app on macOS 15 and 27, runs the tests, and logs contacts from the keyboard.

@@ -18,8 +18,8 @@ struct EntryView: View {
         }
         .onSubmit { submit() }
         .onChange(of: focus) { left, _ in form.finished(left) }
-        .onChange(of: form.clearCount) { focus = .call }
-        .defaultFocus($focus, .call)
+        .onChange(of: form.cursorRequests) { focus = .call }
+        .onAppear { focus = .call }  // Not `defaultFocus`, which takes the cursor back to Call after every Return.
     }
 
     /// What changes with every contact.
@@ -53,7 +53,7 @@ struct EntryView: View {
     @ViewBuilder
     private var radioRow: some View {
         @Bindable var form = form
-        HStack(alignment: .bottom, spacing: 8) {
+        HStack(alignment: .top, spacing: 8) {
             Labeled("Start (UTC)") { clock }
                 .padding(.trailing, 8)
             Labeled(isSatellite ? "Uplink" : "Band") {
@@ -96,22 +96,21 @@ struct EntryView: View {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     Text(UTC.seconds(form.startedAt ?? context.date)).monospacedDigit()
                 }
-                .frame(width: 162, alignment: .leading)
+                .frame(width: 182, alignment: .leading)
             } else {
                 TextField("UTC date", text: $form.draft.day, prompt: Text(verbatim: "2026-12-23"))
                     .textFieldStyle(.roundedBorder)
                     .focused($focus, equals: .day)
-                    .frame(width: 90)
+                    .frame(width: 100)
                 TextField("UTC time", text: $form.draft.time, prompt: Text(verbatim: "13:17"))
                     .textFieldStyle(.roundedBorder)
                     .focused($focus, equals: .time)
-                    .frame(width: 66)
+                    .frame(width: 76)
             }
             Toggle("Live", isOn: $form.isLive)
                 .toggleStyle(.checkbox)
                 .help("On: a contact starts when you leave the Call field. Off: type the date and time yourself.")
         }
-        .frame(minHeight: 24)
     }
 
     /// Satellites already in the log. Choosing one brings back the bands and mode last used through it.
@@ -184,6 +183,7 @@ struct Labeled<Content: View>: View {
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
             content
+                .frame(minHeight: 24)  // Text fields and menus differ in height, so center them on one line.
         }
     }
 }

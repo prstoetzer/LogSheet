@@ -4,6 +4,7 @@ import SwiftUI
 /// The window: the entry form, the log below it, and your station at the bottom.
 struct ContentView: View {
     @Environment(Logbook.self) private var logbook
+    @Environment(EntryForm.self) private var form
     @State private var editing: QSO?
     @State private var showsStation = false
 
@@ -32,10 +33,10 @@ struct ContentView: View {
                 }
             }
         }
-        .sheet(item: $editing) { contact in
+        .sheet(item: $editing, onDismiss: { form.returnToCall() }) { contact in
             EditSheet(contact: contact)
         }
-        .sheet(isPresented: $showsStation) {
+        .sheet(isPresented: $showsStation, onDismiss: { form.returnToCall() }) {
             StationSheet()
         }
         .alert("LogSheet", isPresented: $logbook.showsAlert) {
@@ -94,52 +95,52 @@ struct LogTable: View {
             TableColumn("UTC", value: \.start) { qso in
                 Text(UTC.minutes(qso.start)).monospacedDigit()
             }
-            .width(min: 112, ideal: 122, max: 150)
+            .width(min: 112, ideal: 118, max: 150)
 
             TableColumn("Call", value: \.call) { qso in
                 Text(qso.call).fontWeight(.semibold)
             }
-            .width(min: 70, ideal: 90)
+            .width(min: 60, ideal: 80)
 
             TableColumn("Band", value: \.bandOrder) { qso in
                 Text(qso.bandText)
             }
-            .width(min: 50, ideal: 70)
+            .width(min: 50, ideal: 64)
 
             TableColumn("Mode", value: \.mode.rawValue) { qso in
                 Text(qso.mode.rawValue)
             }
-            .width(min: 40, ideal: 60)
+            .width(min: 40, ideal: 56)
 
             TableColumn("RST", value: \.reportText) { qso in
                 Text(qso.reportText).monospacedDigit()
             }
-            .width(min: 50, ideal: 62)
+            .width(min: 50, ideal: 58)
 
             TableColumn("Grid", value: \.grid) { qso in
                 Text(qso.grid)
             }
-            .width(min: 50, ideal: 78)
+            .width(min: 50, ideal: 74)
 
             TableColumn("Satellite", value: \.satellite) { qso in
                 Text(qso.satellite)
             }
-            .width(min: 50, ideal: 72)
+            .width(min: 50, ideal: 64)
 
             TableColumn("Name", value: \.name) { qso in
                 Text(qso.name)
             }
-            .width(min: 50, ideal: 100)
+            .width(min: 50, ideal: 80)
 
             TableColumn("QTH", value: \.qth) { qso in
                 Text(qso.qth)
             }
-            .width(min: 50, ideal: 120)
+            .width(min: 50, ideal: 100)
 
             TableColumn("Comment", value: \.comment) { qso in
                 Text(qso.comment).foregroundStyle(.secondary)
             }
-            .width(min: 60, ideal: 180)
+            .width(min: 60, ideal: 100)
         }
         .contextMenu(forSelectionType: QSO.ID.self) { ids in
             if !ids.isEmpty {
